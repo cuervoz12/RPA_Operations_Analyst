@@ -26,17 +26,16 @@ El anexo A registra el mismo fallo se registra 18 y 19 de octubre
 
 
 ## Cual es la causa raiz? 
-- Una causa inmediata de que este proceso falle es el agotamiento de la memoria de RAM en el equipo donde se ejecuta en la parte de ec2-prod-rpa-03 esto pudo ocasionar que el proceso encargado de ejecutar bot_radicacion_eps diera fallas 
+- La causa tecnica inmediata de la caida de bot_radicacion_eps fue el agotamiento de memoria RAM en la instancia ec2-prod-rpa-03, lo que provoco que el sistema operativo terminara el proceso de Python 
 
 Evidencia que respalda  las causas pueden ser:
-- Memoria RAM aumenta de forma exponencial del 91% al 96% hasta llegar al 99%
+- Memoria RAM aumenta progresivamente del 91% al 96% hasta llegar al 99%
 - El proceso de python tenia aproximadamente 15 GB de memoria al momento de su terminacion
 - El kernel registra un Out of memory: Killed process 
 - La ejecucion termina en 812 de las 1842 facturas procesadas 
 
 ### Nota: 
-- No podemos terminar con estos anexos si exactamente es una fuga de memoria, acumalacion de tareas en segundo plano demasiados grandes o otros procesos que consuman recursos, no confirmo que sea una fuga de memoria porque no tenemos todo el panorama para ver los procesos ni el acceso al codigo o sistema para comprobarlo  
-
+- No podemos terminar con estos anexos si exactamente es una fuga de memoria, acumalacion de tareas en segundo plano demasiados grandes o otros procesos que consuman recursos, no confirmo que sea una fuga de memoria porque no tenemos todo el panorama para ver los procesos ni el acceso al codigo o sistema para comprobarlo
 
 # Que hallazgos pertenence al mismo incidente y cuales son independientes? 
 
@@ -45,7 +44,7 @@ Evidencia que respalda  las causas pueden ser:
 . decadencion del ritmo de procesamiento
 . intentos fallidos a la conexion y timeouts posteriores a la base de datos
 . ejecuciones fallidas del 17 al 19 de octubre del anexo B
-. los 1030 mensajes pendientes y 0 consumidos segun el anexo C
+. los 1030 mensajes pendientes y 0 consumidores segun el anexo C
 . El reclamo de la coordinadora de facturacion 
 Estos son del mismo indicente porque corresponde el mismo bot y al mismo proceso de radicacion que deja las facturas pendientes 
 
@@ -68,13 +67,13 @@ Es un problema independiente ya que que es un error relacionado con un plantilla
 
 - lo que parece un problema y no lo es: 
 . bot_kardex_medicamentos: presenta cero ejecutaciones a pesar que estar programado para ejecutarse lunes a verines, el 17 y 18 donde preseta cero ejecutasiones esos dias fuerons sabados y domingo entonces no son fallos
-. bot_autorizaciones: tasa de exito del 100% lo cual podria parecer que funciona pero su duracion se duplico si puede presentar un sintoma de degradacion
 
 - lo que no parece un problema pero si lo es:
 . Los logs de DEBUG representa informacion y diagnosticos de pacientes aunque el proceso sigue su circulacion puede presentar una fuga de informacion sensible que se debe evitar 
-. la cola de autorizacion: la cola de tien 268 mensajes, 4 sin confirmar y 2 consumidos a pesar de estas estadisticas la acumulacion merece tener un seguimiento
+. la cola de autorizacion: la cola de tien 268 mensajes, 4 sin confirmar y 2 consumidores a pesar de estas estadisticas la acumulacion merece tener un seguimiento
 . la cola de radicacion y facturacion: la gran cantidad de mensajes listos y la nula cantidad de consumidores el procesos esta fallando 
 . El bot de EPS: su tiempo de respuesta se degrada antes de la caida del bot, es importante investigar, aunque no se puede confirmar que cause esa anomalia en la memoria
+. bot_autorizaciones: tasa de exito del 100% lo cual podria parecer que funciona pero su duracion se duplico si puede presentar un sintoma de degradacion
 
 # como lo comprobe? 
 
