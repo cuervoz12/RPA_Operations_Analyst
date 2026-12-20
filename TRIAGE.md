@@ -1,6 +1,6 @@
 # Tabla de prioridad
 
-- lo tabla esta divina de lo siguiente Elite P1, Critica P2, Standard P3:
+- Para establecer las prioridades, considero el nivel contratado, el impacto operativo, la urgencia y los riegos asociados, como clasificacion incial, propongo Elite P1, critical P2 y Standard P3
 
 | Orden | Hallazgo | Prioridad | Justificacion |
 | :---: | :--- | :--- | :--- |
@@ -11,10 +11,18 @@
 | 5 | Informes internos — DSI, Standard | **P3** | Tiene 18 mensajes en DLQ por una plantilla faltante. El impacto es interno y no se evidencia una afectacion directa a un cliente externo. |
 
 ### Orden de atencion
-- Primero establercer alternativas seguras para el cliente A, despues revisar de degradacion de autorazaciones y coordinar la atencion de la facturacion electronica, ya lo que son los informes internos se atienden despues sin perder un seguimiento, ahora si hay una fuga de informacion sensible de los clientes se debe elevar la prioridad 
-
+- Primero buscaria una recuperacion segura del servicio de radicacion de la facturacion del cliente A, Despues atenderia la facturacion y revisar las autorizaciones, el riegos de exposicion de datos sensible se escalaria de forma paralela, y despues atenderia los informes internos sin perder un seguimiento 
 
 ## plan de las primeras dos horas 
+
+### 0 - 15 minutos: confirmar incidente y proteger operacion
+. confirmar si el bot continua caido
+. Revisar el estado de la instancia EC2 y consumo de memoria
+. Verificar mensajes pendientes y consumos de RabbitMQ
+. verificar facturas procesadas y pendientes para evitar duplicados
+. Abrir un ticket P1 y registrar las evidencia
+. Escalar al lider tecnico y Direccion de operaciones de producto
+. Escalar el riesgo de exposicion de datos sensibles
 
 ### 15 - 30 minutos: investigar y coordinar la recuperacion
 . Revisar los logs para revisar la ejecucion y confirmar registros procesado y registros fallidos 
@@ -25,12 +33,12 @@
 - escalamiento: mantener informado al lider tecnico y a direccion de operaciones, se requiere mover o modificar algo montar un ticket a la persona encargada 
 
 ### 30 - 60 minutos: recuperar el servicio 
-. Ejecutar acciones autorizadas por el lider del proceso
-. Si se requiere reiniciar coordinarlo con la persona encargada 
-. Verificar que la base de datos sea la correcta
+. Ejecutar acciones completadas o autorizadas por el responsable correspondiente
+. Si se requiere coordinar los reinicios con Direccion de operaciones de produccion
+. Verificar la disponibilidad, conectividad y tiempos de respuesta de la base de datos.
 . Si se autoriza una nueva ejecucion, comprobar la forma de evitar la duplicidad de facturas
 . Realizar seguimiento a procesos y errores 
-- escalamiento: si no se logra recuperar el servicio seguir con la tabla de prioridad abierta y solicitar apoyo a soporte segun la cadena de escalamiento
+- escalamiento: si no se logra recuperar el servicio mantener abierto el incidente P1 y solicitar apoyo a soporte segun la cadena de escalamiento
 
 ### 60 - 90 minutos: validar recuperacion y revisar impactos
 . confirmar que los bots se ejecutan de forma aceducuda en este caso las facturas 
@@ -41,7 +49,7 @@
 - en consuciencia de esto darle seguimiento a los 3200 mensajes de facturacion, sin procesarlos hasta corregir el problema con NIT
 
 ### 90 - 120 minutos: seguimiento y comunicacion 
-. confirmar la ejecucion del servicio'
+. confirmar la estabilidad y el correcto procesamiento del servicio
 . si continua fallado actualizar el impacto y escalar nuevamente
 . mantener informado al cliente y el siguiente paso a seguir
 . dejar documentacion de todos los procedimientos realizados y decisiones a tomar
@@ -56,7 +64,7 @@
 - no procesar las 1842 facturas sin validar su estado: esto podria genera duplicida 
 - no procesar los 3200 mensajes de la DLQ de facturacion: ya que se debe primero corregir y verificar los NIT que genera el error
 - no desactivar ni eliminar los controles de registro ni los logs: ya que es necesaria para la evidencia e investigar el indicente y mantener la trazabilidad 
-- no comunicarle al cliente una fecha para darle solucion: porque informar avances y tiempos estimados solo cuando exista respaldo para enunciarlos 
+- no comprometer una fecha de recuperacion sin respaldo tecnico: porque informar avances y tiempos estimados solo cuando exista respaldo para enunciarlos 
 - no cerrar el incidente solo porque el bot volvio a ejecutar: primero hay que verificar que las facturas quedaron correctamente radicadas y que el servicio se mantiene estable 
 
 
