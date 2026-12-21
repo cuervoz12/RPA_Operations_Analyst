@@ -1,6 +1,6 @@
 
 import unittest
-from resumen_turno import ( contar_niveles, primer_error, enmascarar_pacientes, analizar_duraciones)
+from resumen_turno import ( contar_niveles, primer_error, enmascarar_pacientes, analizar_duraciones, analizar_memoria)
 
 print("=== PRUEBAS AUTOMATICAS ===")
 class TestResumenTurno(unittest.TestCase):
@@ -54,6 +54,22 @@ class TestResumenTurno(unittest.TestCase):
         self.assertEqual(len(resultado), 1)
         self.assertEqual(resultado[0]["bot"], "bot_prueba")
         self.assertEqual(resultado[0]["aumento"], 100.0)
+
+    # Prueba 5: aumento de memoria
+    def test_analizar_memoria(self):
+        lineas = [
+            "2026-10-17 02:00:00 UTC WARN Uso de memoria: 89%",
+            "2026-10-17 02:10:00 UTC WARN Uso de memoria: 90%",
+            "2026-10-17 02:15:00 UTC WARN Uso de memoria: 94%",
+            "2026-10-17 02:20:00 UTC WARN Uso de memoria: 95%",
+            "2026-10-17 02:30:00 UTC WARN Uso de memoria: 99%",
+        ]
+
+        resultado = analizar_memoria(lineas)
+        self.assertEqual(len(resultado), 4)
+        estados = [alerta["estado"] for alerta in resultado]
+        self.assertEqual(estados, [ "ADVERTENCIA", "ADVERTENCIA", "CRITICO", "CRITICO"])
+        self.assertEqual(resultado[-1]["memoria"], 99.0)
 
 if __name__ == "__main__":
     unittest.main()
