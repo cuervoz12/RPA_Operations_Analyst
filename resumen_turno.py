@@ -154,7 +154,25 @@ def analizar_colas(lineas):
 
     return colas_bloqueadas, colas_dlq
 
+#parte 5 alerta preventia de memoria
+def analizar_memoria(lineas):
+    alertas = []
 
+    patron = r"Uso de memoria[^:]*:\s*(\d+(?:\.\d+)?)%"
+
+    for linea in lineas:
+        coincidencia = re.search(patron, linea)
+        if coincidencia:
+            memoria = float(coincidencia.group(1))
+            if memoria >= 95:
+                estado = "CRITICO"
+            elif memoria >= 90:
+                estado = "ADVERTENCIA"
+            else:
+                continue
+            alertas.append({"fecha_hora": linea.strip()[:19], "memoria": memoria, "estado": estado})
+            
+    return alertas
 
 print("=== ANALISIS DEL ANEXO A ===")
 print("\nCantidad de logs por nivel:")
@@ -204,6 +222,20 @@ print("\nColas Dead-Letter con más de 100 mensajes:")
 
 for cola in dlq:
     print( f"{cola['cola']} | " f"Mensajes: {cola['mensajes']}")
+
+print("\n=== MEJORA: ALERTAS PREVENTIVAS DE MEMORIA ===")
+
+alertas = analizar_memoria(lineas)
+
+for alerta in alertas:
+    print(
+        f"{alerta['fecha_hora']} UTC | "
+        f"Memoria: {alerta['memoria']:g}% | "
+        f"Estado: {alerta['estado']}"
+    )
+
+if not alertas:
+    print("No se encontraron alertas de memoria.")
 
 print("\n=== FIN DEL PROCESO DE EJECUCION  ===")
 print()
